@@ -724,7 +724,7 @@ function join(practice){
   try{
     const u=new URL(typed||`${location.protocol=='https:'?'wss':'ws'}://${location.host}/ws`);
     if(u.pathname=='/')u.pathname='/ws';
-    u.searchParams.set('room',$('room').value||'park');u.searchParams.set('name',$('name').value);
+    u.searchParams.set('room',$('room').value.trim()||'park');u.searchParams.set('name',$('name').value);
     if(practice)u.searchParams.set('practice','1');
     ws=new WebSocket(u.href);
   }catch{say('Could not open that server address. An https page needs a wss:// address.');return}
@@ -736,7 +736,7 @@ function join(practice){
 }
 // keep ?ws= and ?assets= when rejoining or sharing
 function pageLink(){
-  const u=new URL(location.href);u.searchParams.set('room',$('room').value);
+  const u=new URL(location.href);u.searchParams.set('room',$('room').value.trim()||'park');
   if(customWs())u.searchParams.set('ws',customWs());else{u.searchParams.delete('ws');if(host!=location.host)u.host=host}
   return u.href;
 }

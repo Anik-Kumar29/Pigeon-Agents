@@ -6,7 +6,7 @@ from aiohttp import web, WSMsgType
 
 DT, ROUND, TAU = 1 / 30, 180, math.tau
 BIRD_H, CROUCH_H, STEP_UP = .55, .40, .34
-MIN = int(sys.argv[1]) if len(sys.argv) > 1 else 2
+MIN = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 2
 IDLE, WALK, RUN, PECK, COO, DEAD, LOAF, PREEN = range(8)
 def _gun(body, head, gap, mag, res, rel, spread, scare, recoil, tier, cool=3.5, **extra):
     return dict(body=body, head=head, gap=gap, mag=mag, res=res, rel=rel, spread=spread, scare=scare, recoil=recoil, tier=tier, cool=cool, **extra)
@@ -749,7 +749,7 @@ async def three(_): return web.FileResponse(Path(__file__).with_name('three.min.
 async def socket(req):
     ws = web.WebSocketResponse(compress=False, heartbeat=20, max_msg_size=1024)
     await ws.prepare(req)
-    code = req.query.get('room', 'park')[:8].lower()
+    code = (req.query.get('room') or '').strip()[:8].lower() or 'park'
     solo = req.query.get('practice') == '1'
     if solo: code = f'~{random.randrange(10**6)}'
     room = ROOMS.get(code) or ROOMS.setdefault(code, Room())
